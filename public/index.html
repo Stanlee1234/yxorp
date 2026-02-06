@@ -1,0 +1,66 @@
+const express = require('express');
+const Unblocker = require('unblocker');
+const app = express();
+
+// 1. Initialize Unblocker
+const unblocker = new Unblocker({prefix: '/proxy/'});
+app.use(unblocker);
+
+// 2. The Design (HTML + CSS stored here directly)
+const homepage = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Speed Proxy</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: sans-serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: white;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .container { text-align: center; width: 90%; max-width: 600px; }
+        h1 { font-size: 3rem; margin-bottom: 20px; }
+        .search-box {
+            background: white; border-radius: 50px; padding: 5px;
+            display: flex; box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+        input {
+            border: none; background: transparent; flex-grow: 1;
+            padding: 15px 20px; font-size: 1.1rem; outline: none;
+        }
+        button {
+            background: #0f3460; color: white; border: none;
+            padding: 15px 30px; border-radius: 50px;
+            font-size: 1rem; cursor: pointer; font-weight: bold;
+        }
+        button:hover { background: #e94560; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚡ Speed Proxy</h1>
+        <p style="margin-bottom: 30px; opacity: 0.7;">Browse freely.</p>
+        <form action="/proxy/no-forward/" onsubmit="this.action='/proxy/'+this.url.value" class="search-box">
+            <input name="url" placeholder="Type a URL (e.g. discord.com)" required autocomplete="off">
+            <button>Unblock</button>
+        </form>
+    </div>
+</body>
+</html>
+`;
+
+// 3. Serve the design
+app.get('/', (req, res) => res.send(homepage));
+
+// 4. Start Server
+const port = process.env.PORT || 8080;
+app.listen(port).on('upgrade', unblocker.onUpgrade);
+console.log(`Proxy running on http://localhost:${port}`);
